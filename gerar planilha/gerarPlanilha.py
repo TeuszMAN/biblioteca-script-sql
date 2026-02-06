@@ -7,7 +7,7 @@ import os
 # === CONFIGURAÇÕES ===
 # Obter o diretório do script para garantir caminhos corretos
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-ARQUIVO_ENTRADA = os.path.join(SCRIPT_DIR, "Teste - Agendas Central.xlsx")
+ARQUIVO_ENTRADA = os.path.join(SCRIPT_DIR, "AGENDAS (32).xlsx")
 NOME_PLANILHA = "AGENDA ROSOLEN"       # nome da aba dentro do arquivo
 
 # === LEITURA DA PLANILHA ===
@@ -33,6 +33,28 @@ df = df.dropna(how='all')
 
 # Ajuste de nomes das colunas (garante padronização)
 df.columns = df.columns.str.strip()
+
+# === NORMALIZAR HORÁRIO SAÍDA ===
+# Converter todos os horários para formato HH:MM (sem segundos)
+def normalizar_horario(horario):
+    if pd.isna(horario):
+        return horario
+    
+    from datetime import time
+    # Se já é um objeto time
+    if isinstance(horario, time):
+        return horario.strftime("%H:%M")
+    
+    # Se é string
+    horario_str = str(horario).strip()
+    # Se tem formato HH:MM:SS, remover segundos
+    if horario_str.count(':') == 2:
+        partes = horario_str.split(':')
+        return f"{partes[0]}:{partes[1]}"
+    
+    return horario_str
+
+df['HORARIO SAIDA'] = df['HORARIO SAIDA'].apply(normalizar_horario)
 
 # === VERIFICAR DIA DA SEMANA PARA CAMPINAS CENTRO ===
 from datetime import datetime
